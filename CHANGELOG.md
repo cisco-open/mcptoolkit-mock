@@ -24,6 +24,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Updated vulnerable production and development dependencies, including Handlebars, fast-uri, js-yaml, and brace-expansion.
+- The production dependency audit is clean; development dependencies retain moderate glob and minimatch advisories that require incompatible dependency upgrades.
+
 ## [2.0.0-rc.1] - 2026-11-28
 
 ### Added

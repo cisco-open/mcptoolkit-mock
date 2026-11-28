@@ -45,7 +45,7 @@
     "ajv": "^8.17.1",
     "ajv-formats": "^3.0.1",
     "commander": "^15.0.0",
-    "handlebars": "^4.7.8",
+    "handlebars": "^4.7.10",
     "yaml": "^2.8.2"
   },
   "devDependencies": {
@@ -68,8 +68,8 @@
     "README.md"
   ],
   "overrides": {
-    "js-yaml": "^4.3.0",
-    "brace-expansion@^1.1.7": "1.1.18",
-    "brace-expansion@^2.0.0": "2.1.4"
+    "js-yaml": "^4.3.2",
+    "brace-expansion@^1.1.7": "1.1.22",
+    "brace-expansion@^2.0.0": "2.1.8"
   }
 }
