@@ -778,7 +778,7 @@ mcp-mock/
   },
   "devDependencies": {
     "typescript": "^5.3.0",
-    "@types/node": "^20.10.0",
+    "@types/node": "^24.10.0",
     "jest": "^29.7.0",
     "ts-jest": "^29.1.1"
   }

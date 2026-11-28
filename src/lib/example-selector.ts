@@ -53,12 +53,26 @@ export class ExampleSelector {
       return this.cache.get(cacheKey);
     }
 
-    // Find tool
     const tools = this.desc.tools || [];
-    if (!tools.find(t => t.name === toolName)) {
-      return null; // Tool not found
+    const tool = tools.find(t => t.name === toolName) as (typeof tools[number] & { examples?: Record<string, unknown> }) | undefined;
+    if (!tool?.examples) return null;
+
+    const examples = Object.values(tool.examples) as Array<{
+      input?: Record<string, unknown>;
+      result?: Record<string, unknown>;
+    }>;
+    const exact = examples.find(example =>
+      JSON.stringify(example.input ?? {}) === JSON.stringify(args)
+    );
+    if (exact?.result) {
+      const result = exact.result;
+      const mockData = 'structuredContent' in result
+        ? result.structuredContent
+        : ('content' in result ? result.content : result);
+      this.cache.set(cacheKey, mockData);
+      return mockData;
     }
-    // responseExamples not part of mcpdesc schema - always return null
+
     return null;
   }
 

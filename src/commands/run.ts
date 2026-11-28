@@ -127,7 +127,8 @@ async function executeRun(mcpdescPath: string, options: RunOptions): Promise<voi
     options.debug, 
     replayer, 
     exampleSimilarity,
-    options.pageSize
+    options.pageSize,
+    options.protocolVersion
   );
   
   if (options.transport === 'streamable-http') {
@@ -184,6 +185,7 @@ export function runCommand(): Command {
       }
     )
     .option('--transport <type>', 'Transport type: stdio, streamable-http')
+    .option('--protocol-version <version>', 'Pin one MCP protocol version (2024-11-05 through 2025-11-25)')
     .option('--port <number>', 'Port for HTTP transport', '3000')
     .option('--verbose', 'Enable detailed logging', false)
     .option('--debug', 'Enable debug mode (shows matching logic and full request/response details)', false)

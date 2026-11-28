@@ -1,23 +1,26 @@
 {
-  "mcpdesc": "0.7.0",
+  "mcpdesc": "0.9.0",
   "info": {
     "name": "structured-output-server",
     "description": "Test server with tools that declare outputSchema to exercise structuredContent",
-    "version": "1.0.0",
-    "protocolVersion": "2025-06-18"
+    "version": "1.0.0"
   },
   "transports": [
     {
       "type": "stdio",
       "command": "node",
-      "args": ["structured-output-server.js"]
+      "args": [
+        "structured-output-server.js"
+      ]
     }
   ],
-  "capabilities": {
-    "tools": {
-      "listChanged": false
+  "capabilities": [
+    {
+      "tools": {
+        "listChanged": false
+      }
     }
-  },
+  ],
   "tools": [
     {
       "name": "create-session",
@@ -30,8 +33,9 @@
             "description": "Topic for the quiz session"
           }
         },
-        "required": ["topic"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "required": [
+          "topic"
+        ]
       },
       "outputSchema": {
         "type": "object",
@@ -42,7 +46,11 @@
           },
           "state": {
             "type": "string",
-            "enum": ["active", "paused", "completed"],
+            "enum": [
+              "active",
+              "paused",
+              "completed"
+            ],
             "description": "Current session state"
           },
           "totalQuestions": {
@@ -56,7 +64,12 @@
             "description": "Index of the current question"
           }
         },
-        "required": ["sessionId", "state", "totalQuestions", "currentQuestion"]
+        "required": [
+          "sessionId",
+          "state",
+          "totalQuestions",
+          "currentQuestion"
+        ]
       }
     },
     {
@@ -69,28 +82,46 @@
             "type": "string"
           }
         },
-        "required": ["sessionId"],
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "required": [
+          "sessionId"
+        ]
       }
     },
     {
       "name": "list-results",
-      "description": "List all results, returning an array. outputSchema has array type.",
+      "description": "List all results. outputSchema is an object wrapping an items array.",
       "inputSchema": {
         "type": "object",
-        "properties": {},
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "properties": {}
       },
       "outputSchema": {
-        "type": "array",
-        "items": {
-          "type": "object",
-          "properties": {
-            "id": { "type": "string" },
-            "score": { "type": "number", "minimum": 0, "maximum": 100 }
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                }
+              }
+            }
           }
-        }
+        },
+        "required": [
+          "items"
+        ]
       }
     }
+  ],
+  "$schema": "https://mcpdesc.org/schema/mcp-description/0.9.0.json",
+  "protocolVersions": [
+    "2025-06-18"
   ]
 }

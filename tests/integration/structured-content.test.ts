@@ -111,7 +111,7 @@ describe('structuredContent — tools/call (Faker path)', () => {
     expect(result).not.toHaveProperty('structuredContent');
   });
 
-  it('should include structuredContent when outputSchema returns an array type', async () => {
+  it('should include structuredContent when outputSchema wraps an array in an object', async () => {
     const response = await client.send('tools/call', {
       name: 'list-results',
       arguments: {}
@@ -120,9 +120,9 @@ describe('structuredContent — tools/call (Faker path)', () => {
     expect(response.result).toBeDefined();
     const result = response.result as any;
 
-    // structuredContent should be present and be an array
     expect(result).toHaveProperty('structuredContent');
-    expect(Array.isArray(result.structuredContent)).toBe(true);
+    expect(Array.isArray(result.structuredContent)).toBe(false);
+    expect(Array.isArray(result.structuredContent.items)).toBe(true);
   });
 });
 

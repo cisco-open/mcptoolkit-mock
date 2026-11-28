@@ -37,7 +37,7 @@ body:
     attributes:
       label: Node.js Version
       description: Output of `node --version`.
-      placeholder: "e.g. v20.11.0"
+      placeholder: "e.g. v22.22.0 or v24.11.0"
     validations:
       required: false
   - type: dropdown

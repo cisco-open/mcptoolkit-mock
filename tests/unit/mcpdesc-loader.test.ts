@@ -31,12 +31,12 @@ describe('McpDescLoader', () => {
       const desc = await loader.load(validMcpDescPath);
 
       expect(desc).toBeDefined();
-      expect(desc.mcpdesc).toBe('0.7.0');
+      expect(desc.mcpdesc).toBe('0.9.0');
       expect(desc.info).toBeDefined();
       expect(desc.info.name).toBeDefined();
-      expect(desc.tools).toBeInstanceOf(Array);
-      expect(desc.resources).toBeInstanceOf(Array);
-      expect(desc.prompts).toBeInstanceOf(Array);
+      expect(Array.isArray(desc.tools)).toBe(true);
+      expect(Array.isArray(desc.resources)).toBe(true);
+      expect(Array.isArray(desc.prompts)).toBe(true);
     });
 
     it('should throw McpDescLoadError when file does not exist', async () => {
@@ -102,7 +102,7 @@ describe('McpDescLoader', () => {
       } catch (error) {
         if (error instanceof UnsupportedSchemaVersionError) {
           expect(error.receivedVersion).toBe('99.99.99');
-          expect(error.supportedVersions).toContain('0.7.0');
+          expect(error.supportedVersions).toContain('0.9.0');
         }
       }
     });
@@ -113,8 +113,8 @@ describe('McpDescLoader', () => {
       
       // Create file with correct version but invalid structure (missing required fields)
       await writeFile(invalidSchemaPath, JSON.stringify({
-        mcpdesc: '0.7.0'
-        // Missing required fields: info, transports, and at least one of tools/resources/prompts
+        mcpdesc: '0.9.0'
+        // Missing required fields: info and protocolVersions
       }), 'utf-8');
 
       await expect(loader.load(invalidSchemaPath)).rejects.toThrow(SchemaValidationError);
@@ -137,15 +137,17 @@ describe('McpDescLoader', () => {
       // Verify required top-level fields
       expect(desc.mcpdesc).toBeDefined();
       expect(desc.info).toBeDefined();
-      expect(desc.transports).toBeDefined();
+      expect(desc.protocolVersions).toBeDefined();
 
       // Verify info structure
       expect(desc.info.name).toBeDefined();
       expect(desc.info.version).toBeDefined();
 
-      // Verify transports structure
-      expect(desc.transports.length).toBeGreaterThan(0);
-      expect(desc.transports[0].type).toBeDefined();
+      // Verify protocol version and optional transport structure
+      expect(desc.protocolVersions.length).toBeGreaterThan(0);
+      if (desc.transports) {
+        expect(desc.transports[0].type).toBeDefined();
+      }
 
       // Verify optional capability arrays
       expect(desc.capabilities).toBeDefined();
@@ -158,7 +160,7 @@ describe('McpDescLoader', () => {
       
       expect(Array.isArray(versions)).toBe(true);
       expect(versions.length).toBeGreaterThan(0);
-      expect(versions).toContain('0.7.0');
+      expect(versions).toContain('0.9.0');
     });
 
     it('should return a copy of the versions array', () => {

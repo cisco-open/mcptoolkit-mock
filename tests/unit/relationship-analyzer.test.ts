@@ -12,12 +12,12 @@ import type { McpDescFile } from '../../src/lib/types.js';
 
 describe('RelationshipAnalyzer', () => {
   const mockDesc: McpDescFile = {
-    mcpdesc: '0.7.0',
+    mcpdesc: '0.9.0',
     info: {
       name: 'test-server',
-      version: '1.0.0',
-      protocolVersion: '2025-06-18'
+      version: '1.0.0'
     },
+    protocolVersions: ['2025-06-18'],
     transports: [
       { type: 'stdio', command: 'node' }
     ],

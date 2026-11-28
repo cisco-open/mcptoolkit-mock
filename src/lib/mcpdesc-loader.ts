@@ -9,9 +9,12 @@
 
 import { readFile } from 'node:fs/promises';
 import { loadYamlOrJson } from './yaml-loader.js';
-import { Ajv, type ValidateFunction } from 'ajv';
+import { Ajv2020 } from 'ajv/dist/2020.js';
+import type { ValidateFunction } from 'ajv';
 import type { AnySchema } from 'ajv';
 import addFormatsDefault from 'ajv-formats';
+import { validateMcpDescription } from '@mcpdesc/validator/standalone';
+import { convertMcpDescriptionVersion, resolveMcpDescriptionComponentReferences } from '@mcpdesc/core';
 import type { McpDescFile } from './types.js';
 import {
   getSupportedVersions,
@@ -30,16 +33,15 @@ const RESET = '\x1b[0m';
  * Load and validate an mcpdesc file with multi-version support
  */
 export class McpDescLoader {
-  private ajv: Ajv;
+  private ajv: Ajv2020;
   private validators: Map<string, ValidateFunction> = new Map();
 
   constructor() {
-    // Initialize Ajv with formats support
-    // Default Ajv uses draft-07 which matches our schema
-    this.ajv = new Ajv({
+    // 0.8.0 and 0.9.0 use JSON Schema 2020-12.
+    this.ajv = new Ajv2020({
       allErrors: true,
       verbose: true,
-      strict: false  // Allow union types in schema (e.g., x-* extension fields)
+      strict: false
     });
     addFormats(this.ajv);
   }
@@ -198,8 +200,59 @@ export class McpDescLoader {
       );
     }
 
-    // Type assertion: we've validated the data matches the schema
-    return data as McpDescFile;
+    let normalized = data;
+
+    if (version === '0.8.0') {
+      const conversion = convertMcpDescriptionVersion(data, {
+        from: '0.8.0',
+        to: '0.9.0',
+        selector: '0.9.0'
+      });
+      if (!conversion.ok) {
+        const { SchemaValidationError } = await import('./types.js');
+        throw new SchemaValidationError(
+          `McpDesc 0.8.0 to 0.9.0 conversion failed:\n${conversion.diagnostics.map(diagnostic => `  - ${diagnostic.message ?? diagnostic.code}`).join('\n')}`,
+          [...conversion.diagnostics]
+        );
+      }
+      normalized = conversion.value;
+    }
+
+    const protocolVersions = (normalized as { protocolVersions?: unknown }).protocolVersions;
+    const supported = Array.isArray(protocolVersions)
+      ? protocolVersions.filter(v => typeof v === 'string' && v !== '2026-07-28')
+      : [];
+    if (supported.length === 0) {
+      const { McpDescLoadError } = await import('./types.js');
+      throw new McpDescLoadError(
+        'MCP protocol 2026-07-28 is stateless and is not supported by mcpmock. Use the dedicated stateless MCP CLI instead.',
+        filePath
+      );
+    }
+    if (Array.isArray(protocolVersions) && protocolVersions.includes('2026-07-28')) {
+      console.error(`${YELLOW}⚠️  Warning: mcpmock supports protocol revisions through 2025-11-25; ignoring 2026-07-28 declarations${RESET}`);
+    }
+
+    const resolved = resolveMcpDescriptionComponentReferences(normalized, { specification: '0.9.0' });
+    if (resolved.ok) normalized = resolved.value;
+
+    const semantic = validateMcpDescription(normalized, { selector: '0.9.0' });
+    if (!semantic.valid) {
+      const { SchemaValidationError } = await import('./types.js');
+      const errors = semantic.diagnostics
+        .filter(diagnostic => diagnostic.severity === 'error')
+        .map(diagnostic => ({
+          instancePath: `/${diagnostic.path.join('/')}`,
+          message: diagnostic.message ?? diagnostic.rule ?? 'Semantic validation failed'
+        }));
+
+      throw new SchemaValidationError(
+        `McpDesc file failed semantic validation:\n${errors.map(error => `  - ${error.instancePath}: ${error.message}`).join('\n')}`,
+        errors
+      );
+    }
+
+    return normalized as McpDescFile;
   }
 
   /**
