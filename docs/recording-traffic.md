@@ -15,7 +15,7 @@ This is the **alternative workflow** when you have access to a real MCP server. 
 
 ## Prerequisites
 
-- Node.js 20+
+- Node.js 22.12+ or 24+
 - mcpmock installed
 - Access to a real MCP server
 - A mcpdesc file

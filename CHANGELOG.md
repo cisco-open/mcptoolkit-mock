@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <!-- toc -->
 
 - [[Unreleased]](#unreleased)
+- [[2.0.0-rc.1] - 2026-11-28](#200-rc1---2026-11-28)
 - [[1.2.2] - 2026-07-30](#122---2026-07-30)
 - [[1.2.1] - 2026-07-30](#121---2026-07-30)
 - [[1.2.0] - 2026-07-30](#120---2026-07-30)
@@ -22,6 +23,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <!-- tocstop -->
 
 ## [Unreleased]
+
+## [2.0.0-rc.1] - 2026-11-28
+
+### Added
+
+- Added mcpdesc 0.8.0 and 0.9.0 support using `@mcpdesc/core` and `@mcpdesc/validator`.
+- Added MCP protocol negotiation for revisions through 2025-11-25, with optional `--protocol-version` pinning.
+- Added native MCP list projections and effective protocol views.
+- Added a pinned migration script for 0.7.0 and 0.8.0 documents.
+
+### Changed
+
+- Updated fixtures and mock responses to mcpdesc 0.9.0.
+- Aligned supported runtimes and CI with Node.js 22 and 24; Node.js 24 is used for release tooling.
+
+### Removed
+
+- Removed mcpdesc 0.7.0 support.
+
+### Out of scope
+
+- MCP 2026-07-28 stateless protocol support remains reserved for a dedicated CLI.
 
 ## [1.2.2] - 2026-07-30
 

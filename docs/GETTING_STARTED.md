@@ -13,7 +13,7 @@ Quick guide to get up and running with mcpmock in 5 minutes.
 
 ## Prerequisites
 
-- Node.js 20 or later
+- Node.js 22.12+ or 24+
 - Basic understanding of JSON-RPC protocol
 - mcpmock 0.8+
 

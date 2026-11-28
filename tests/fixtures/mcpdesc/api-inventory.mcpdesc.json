@@ -1,10 +1,9 @@
 {
-  "mcpdesc": "0.7.0",
+  "mcpdesc": "0.9.0",
   "info": {
     "name": "mcp-inventory",
     "description": "Cisco API/SDK Inventory MCP Server",
-    "version": "2.4.0",
-    "protocolVersion": "2025-06-18"
+    "version": "2.4.0"
   },
   "transports": [
     {
@@ -12,18 +11,20 @@
       "url": "http://localhost:3000/mcp"
     }
   ],
-  "capabilities": {
-    "completions": {},
-    "prompts": {
-      "listChanged": false
-    },
-    "resources": {
-      "listChanged": false
-    },
-    "tools": {
-      "listChanged": false
+  "capabilities": [
+    {
+      "completions": {},
+      "prompts": {
+        "listChanged": false
+      },
+      "resources": {
+        "listChanged": false
+      },
+      "tools": {
+        "listChanged": false
+      }
     }
-  },
+  ],
   "tools": [
     {
       "name": "search",
@@ -33,7 +34,12 @@
         "properties": {
           "kind": {
             "type": "string",
-            "enum": ["API", "SDK", "MCP", "GROUP"],
+            "enum": [
+              "API",
+              "SDK",
+              "MCP",
+              "GROUP"
+            ],
             "description": "Filter by card type"
           },
           "organization": {
@@ -51,7 +57,13 @@
           },
           "details": {
             "type": "string",
-            "enum": ["contacts", "releases", "api_quality", "api_insights", "info"],
+            "enum": [
+              "contacts",
+              "releases",
+              "api_quality",
+              "api_insights",
+              "info"
+            ],
             "description": "Return only specific section"
           },
           "cursor": {
@@ -65,8 +77,7 @@
             "description": "Number of results per page"
           }
         },
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "additionalProperties": false
       }
     },
     {
@@ -75,8 +86,7 @@
       "inputSchema": {
         "type": "object",
         "properties": {},
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "additionalProperties": false
       }
     },
     {
@@ -87,12 +97,17 @@
         "properties": {
           "groupBy": {
             "type": "string",
-            "enum": ["organization", "status", "kind", "deployment", "lifecycle"],
+            "enum": [
+              "organization",
+              "status",
+              "kind",
+              "deployment",
+              "lifecycle"
+            ],
             "description": "Group statistics by category"
           }
         },
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "additionalProperties": false
       }
     },
     {
@@ -101,8 +116,7 @@
       "inputSchema": {
         "type": "object",
         "properties": {},
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "additionalProperties": false
       }
     },
     {
@@ -111,8 +125,7 @@
       "inputSchema": {
         "type": "object",
         "properties": {},
-        "additionalProperties": false,
-        "$schema": "http://json-schema.org/draft-07/schema#"
+        "additionalProperties": false
       }
     }
   ],
@@ -176,5 +189,9 @@
       "name": "getting-started",
       "description": "Complete guide to using the Cisco API Inventory MCP Server effectively."
     }
+  ],
+  "$schema": "https://mcpdesc.org/schema/mcp-description/0.9.0.json",
+  "protocolVersions": [
+    "2025-06-18"
   ]
 }

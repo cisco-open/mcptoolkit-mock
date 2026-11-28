@@ -6,7 +6,7 @@
  * Schema version registry and support policy
  * 
  * Since v0.10.0, mcpmock uses the mcpdesc schema format (replacing the deprecated dump schema).
- * The mcpdesc schema uses simple semver version strings (e.g., "0.7.0") instead of URLs.
+ * The mcpdesc schema uses simple semver version strings (e.g., "0.9.0") instead of URLs.
  */
 
 export interface SchemaVersionInfo {
@@ -27,12 +27,19 @@ export interface SchemaVersionInfo {
  * - After sunset: Removed from registry
  */
 export const SUPPORTED_SCHEMA_VERSIONS: Record<string, SchemaVersionInfo> = {
-  '0.7.0': {
-    version: '0.7.0',
-    schemaFile: 'mcpdesc-schema-v0.7.0.json',
+  '0.8.0': {
+    version: '0.8.0',
+    schemaFile: 'mcpdesc-schema-v0.8.0.json',
+    supported: true,
+    deprecated: true,
+    features: ['basic', 'transports', 'security', 'capabilities', 'tags', 'icons', 'annotations', 'protocolVersions', 'components', 'examples']
+  },
+  '0.9.0': {
+    version: '0.9.0',
+    schemaFile: 'mcpdesc-schema-v0.9.0.json',
     supported: true,
     deprecated: false,
-    features: ['basic', 'transports', 'security', 'capabilities', 'tags', 'icons', 'annotations', 'flatTags']
+    features: ['basic', 'transports', 'security', 'capabilities', 'tags', 'icons', 'annotations', 'protocolVersions', 'components', 'examples', 'nativeProjection', 'effectiveViews']
   }
 } as const;
 

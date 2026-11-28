@@ -220,7 +220,7 @@ async function executeRecord(options: RecordOptions): Promise<void> {
 
   // Extract server info
   const expectedServerVersion = desc.info.version;
-  const expectedProtocolVersion = desc.info.protocolVersion;
+  const expectedProtocolVersion = desc.protocolVersions?.[0];
 
   if (options.sessionHeader) {
     log(`Session header override: ${options.sessionHeader}`, options);

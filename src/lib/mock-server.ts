@@ -14,12 +14,14 @@ import type {
   JSONRPCResponse,
   JSONRPCNotification,
   JSONRPCError,
+  ServerCapabilities,
   Tool
 } from './types.js';
 import { FakerGenerator } from './faker-generator.js';
 import { OverrideLoader } from './override-loader.js';
 import { ExampleSelector } from './example-selector.js';
 import type { TrafficReplayer } from './traffic-replayer.js';
+import { projectEffectiveProtocolView, projectMcpNativeValue } from '@mcpdesc/core';
 
 // ANSI color codes for logging
 const GREEN = '\x1b[32m';
@@ -47,6 +49,8 @@ export class MockServer {
   private debug: boolean;
   private features: ServerFeatures;
   private pageSize?: number;
+  private negotiatedProtocolVersion: string;
+  private pinnedProtocolVersion?: string;
 
   constructor(
     desc: McpDescFile, 
@@ -55,7 +59,8 @@ export class MockServer {
     debug: boolean = false,
     replayer?: TrafficReplayer,
     exampleSimilarity: number = 0.7,
-    pageSize?: number
+    pageSize?: number,
+    pinnedProtocolVersion?: string
   ) {
     this.desc = desc;
     this.faker = new FakerGenerator();
@@ -66,6 +71,40 @@ export class MockServer {
     this.debug = debug;
     this.features = { corsEnabled: true };
     this.pageSize = pageSize;
+    this.pinnedProtocolVersion = pinnedProtocolVersion;
+    this.negotiatedProtocolVersion = this.selectProtocolVersion(pinnedProtocolVersion);
+  }
+
+  private selectProtocolVersion(requested?: string): string {
+    const supported = (this.desc.protocolVersions ?? [])
+      .filter(version => version !== '2026-07-28')
+      .sort();
+    if (requested && supported.includes(requested)) return requested;
+    return supported[supported.length - 1] ?? '2025-11-25';
+  }
+
+  private applyProtocolView(protocolVersion: string): void {
+    const view = projectEffectiveProtocolView(this.desc, {
+      selector: '0.9.0',
+      protocolVersion: protocolVersion as '2024-11-05' | '2025-03-26' | '2025-06-18' | '2025-11-25'
+    });
+    if (view.ok) this.desc = view.value as unknown as McpDescFile;
+  }
+
+  private projectNative(kind: 'tool' | 'resource' | 'resourceTemplate' | 'prompt', identifier?: string): unknown {
+    const projected = projectMcpNativeValue(this.desc, {
+      selector: '0.9.0',
+      protocolVersion: this.negotiatedProtocolVersion as '2024-11-05' | '2025-03-26' | '2025-06-18' | '2025-11-25',
+      kind,
+      ...(identifier ? { identifier } : {})
+    });
+    return projected.ok ? projected.value : [];
+  }
+
+  private getCapabilities(): ServerCapabilities {
+    const capabilities = this.desc.capabilities;
+    const entry = Array.isArray(capabilities) ? capabilities[0] : capabilities;
+    return (entry as ServerCapabilities | undefined) ?? {};
   }
 
   /**
@@ -110,12 +149,17 @@ export class MockServer {
   private handleInitialize(request: JSONRPCRequest): JSONRPCResponse {
     this.log(`← initialize`, CYAN);
 
+    const requested = (request.params as { protocolVersion?: string } | undefined)?.protocolVersion;
+    this.negotiatedProtocolVersion = this.pinnedProtocolVersion
+      ?? this.selectProtocolVersion(requested);
+    this.applyProtocolView(this.negotiatedProtocolVersion);
+
     const response: JSONRPCResponse = {
       jsonrpc: '2.0',
       id: request.id!,
       result: {
-        protocolVersion: this.desc.info.protocolVersion || '2025-06-18',
-        capabilities: this.desc.capabilities || {},
+        protocolVersion: this.negotiatedProtocolVersion,
+        capabilities: this.getCapabilities(),
         serverInfo: {
           name: this.desc.info.name,
           version: this.desc.info.version
@@ -225,8 +269,14 @@ export class MockServer {
     const params = request.params as { cursor?: string } | undefined;
     const cursor = params?.cursor;
 
-    // Apply pagination
-    const paginationResult = this.paginateList(this.desc.tools || [], cursor, this.pageSize, 'tools');
+    // Apply pagination to native MCP values for this negotiated protocol.
+    const nativeTools = this.projectNative('tool');
+    const paginationResult = this.paginateList(
+      Array.isArray(nativeTools) ? nativeTools : [],
+      cursor,
+      this.pageSize,
+      'tools'
+    );
     
     // Handle pagination error
     if ('code' in paginationResult) {
@@ -265,8 +315,14 @@ export class MockServer {
     const params = request.params as { cursor?: string } | undefined;
     const cursor = params?.cursor;
 
-    // Apply pagination
-    const paginationResult = this.paginateList(this.desc.prompts || [], cursor, this.pageSize, 'prompts');
+    // Apply pagination to native MCP values for this negotiated protocol.
+    const nativePrompts = this.projectNative('prompt');
+    const paginationResult = this.paginateList(
+      Array.isArray(nativePrompts) ? nativePrompts : [],
+      cursor,
+      this.pageSize,
+      'prompts'
+    );
     
     // Handle pagination error
     if ('code' in paginationResult) {
@@ -389,8 +445,13 @@ export class MockServer {
     const params = request.params as { cursor?: string } | undefined;
     const cursor = params?.cursor;
 
-    // Apply pagination
-    const paginationResult = this.paginateList(this.desc.resources || [], cursor, this.pageSize, 'resources');
+    const nativeResources = this.projectNative('resource');
+    const paginationResult = this.paginateList(
+      Array.isArray(nativeResources) ? nativeResources : [],
+      cursor,
+      this.pageSize,
+      'resources'
+    );
     
     // Handle pagination error
     if ('code' in paginationResult) {
@@ -429,8 +490,13 @@ export class MockServer {
     const params = request.params as { cursor?: string } | undefined;
     const cursor = params?.cursor;
 
-    // Apply pagination
-    const paginationResult = this.paginateList(this.desc.resourceTemplates || [], cursor, this.pageSize, 'resourceTemplates');
+    const nativeTemplates = this.projectNative('resourceTemplate');
+    const paginationResult = this.paginateList(
+      Array.isArray(nativeTemplates) ? nativeTemplates : [],
+      cursor,
+      this.pageSize,
+      'resourceTemplates'
+    );
     
     // Handle pagination error
     if ('code' in paginationResult) {
@@ -895,7 +961,7 @@ export class MockServer {
   async start(): Promise<void> {
     this.log(`Starting MCP mock server`, GREEN);
     this.log(`Loaded: ${this.desc.info.name} v${this.desc.info.version}`, GREEN);
-    this.log(`Protocol: ${this.desc.info.protocolVersion || '2025-06-18'}`, GREEN);
+    this.log(`Protocol: ${this.negotiatedProtocolVersion}`, GREEN);
     this.log(`Transport: stdio`, GREEN);
     this.log(`Capabilities: ${(this.desc.tools || []).length} tools | ${(this.desc.resources || []).length} resources | ${(this.desc.prompts || []).length} prompts`, GREEN);
     

@@ -10,7 +10,7 @@ Quick reference for AI agents and developers extending this MCP mock server tool
 
 **Public Repository**: `https://github.com/cisco-open/mcptoolkit-mock`
 
-**Tech Stack**: TypeScript, Node.js 20+, Commander.js, Ajv, Handlebars, json-schema-faker
+**Tech Stack**: TypeScript, Node.js 22 and 24, Commander.js, Ajv, Handlebars, json-schema-faker
 
 **Version Management**: Follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html). All changes must be documented in [CHANGELOG.md](CHANGELOG.md) before release.
 
@@ -636,6 +636,21 @@ export class MockServer {
 - Interactive prompt engineering
 - Validation and refinement
 - Export with metadata
+
+### Phase 4: mcpdesc 0.8.0 / 0.9.0 support (v1.3.0) - In progress
+
+**Scope**:
+- Load mcpdesc 0.8.0 and 0.9.0 via `@mcpdesc/core`; drop 0.7.0 (minor release: still early adoption)
+- Migrate 0.7.0/0.8.0 files with `node scripts/migrate-mcpdesc.mjs [--out-dir <dir>] <file>...` (pinned mcpcontract CLIs + strict validation)
+- Protocol versions 2024-11-05 → 2025-11-25; per-session negotiation on `initialize`, optional pin flag
+- Effective Protocol View per session + native MCP projection for list results
+- Response priority: replay → description `examples` → faker
+- 2026-07-28 (stateless MCP) out of scope: redirect users to a dedicated CLI
+
+### Backlog (waiting for user requests)
+
+- Tool `interactionExamples` (elicitation, sampling, roots steps) in mock responses
+- `completionExamples` for `completion/complete`
 
 ## Release Process
 

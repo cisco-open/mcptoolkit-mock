@@ -1,24 +1,27 @@
 {
-  "mcpdesc": "0.7.0",
+  "mcpdesc": "0.9.0",
   "info": {
     "name": "resources-server",
     "description": "Test server with resources support",
-    "version": "1.0.0",
-    "protocolVersion": "2025-06-18"
+    "version": "1.0.0"
   },
   "transports": [
     {
       "type": "stdio",
       "command": "node",
-      "args": ["resources-server.js"]
+      "args": [
+        "resources-server.js"
+      ]
     }
   ],
-  "capabilities": {
-    "resources": {
-      "subscribe": false,
-      "listChanged": false
+  "capabilities": [
+    {
+      "resources": {
+        "subscribe": false,
+        "listChanged": false
+      }
     }
-  },
+  ],
   "resources": [
     {
       "uri": "config://app",
@@ -52,5 +55,9 @@
       "description": "Access data objects by ID",
       "mimeType": "application/json"
     }
+  ],
+  "$schema": "https://mcpdesc.org/schema/mcp-description/0.9.0.json",
+  "protocolVersions": [
+    "2025-06-18"
   ]
 }

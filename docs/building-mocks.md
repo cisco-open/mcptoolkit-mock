@@ -21,7 +21,7 @@ This is the **primary workflow** for mcpmock. You generate realistic, contextual
 
 ## Prerequisites
 
-- Node.js 20+
+- Node.js 22.12+ or 24+
 - mcpmock installed (`npm install -g @cisco_open/mcptoolkit-mock`)
 - A mcpdesc file from mcpcontract
 

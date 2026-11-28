@@ -114,7 +114,7 @@ export interface Root {
 }
 
 // ============================================================================
-// McpDesc Structure Types (from mcpdesc schema v0.7.0)
+// McpDesc Structure Types (from mcpdesc schemas v0.8.0 and v0.9.0)
 // ============================================================================
 
 export interface McpDescContact {
@@ -133,7 +133,6 @@ export interface McpDescInfo {
   title?: string;
   description?: string;
   version: string;
-  protocolVersion?: string;
   id?: string;
   websiteUrl?: string;
   contact?: McpDescContact;
@@ -154,15 +153,19 @@ export interface McpDescTag {
 }
 
 export interface McpDescFile {
-  mcpdesc: string; // Schema version (e.g., '0.7.0')
+  mcpdesc: '0.8.0' | '0.9.0';
   info: McpDescInfo;
-  transports: McpDescTransport[];
-  capabilities?: ServerCapabilities;
+  protocolVersions: string[];
+  instructions?: string;
+  transports?: McpDescTransport[];
+  capabilities?: ServerCapabilities | ServerCapabilities[];
   tools?: Tool[];
   resources?: Resource[];
   resourceTemplates?: ResourceTemplate[];
   prompts?: Prompt[];
   tags?: McpDescTag[];
+  components?: Record<string, unknown>;
+  [key: string]: unknown;
 }
 
 // ============================================================================
@@ -206,6 +209,7 @@ export interface RunOptions {
   replay?: string; // Path to JSONL replay file (optional)
   similarityThreshold?: number; // Minimum similarity percentage for replay matches (1-100, default: 70)
   exampleSimilarity?: number; // Minimum similarity percentage for example matches (1-100, default: 70)
+  protocolVersion?: string; // Pin one supported MCP protocol version
   pageSize?: number; // Page size for list operations (optional, enables pagination)
   verbose: boolean; // Enable detailed logging (default: false)
   debug: boolean; // Enable debug mode with extensive logging (default: false)

@@ -28,7 +28,7 @@ jobs:
       
       - uses: actions/setup-node@v3
         with:
-          node-version: '20'
+          node-version: '24'
       
       - name: Install mcpmock
         run: npm install -g @cisco_open/mcptoolkit-mock
@@ -439,7 +439,7 @@ jobs:
       
       - uses: actions/setup-node@v3
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'npm'
       
       - name: Install dependencies
