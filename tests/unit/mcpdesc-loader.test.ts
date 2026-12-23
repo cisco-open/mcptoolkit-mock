@@ -6,8 +6,9 @@
  * Unit tests for McpDescLoader
  */
 
-import { describe, it, expect, beforeAll } from '@jest/globals';
-import { writeFile, mkdir } from 'node:fs/promises';
+import { describe, it, expect, beforeAll, afterAll } from '@jest/globals';
+import { writeFile, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { McpDescLoader } from '../../src/lib/mcpdesc-loader.js';
 import {
@@ -128,6 +129,68 @@ describe('McpDescLoader', () => {
           expect(error.errors!.length).toBeGreaterThan(0);
         }
       }
+    });
+
+    describe('mcpdesc 0.9.1', () => {
+      const rc2Path = join(process.cwd(), 'tests', 'fixtures', 'mcpdesc', 'rc2-empty-lists.mcpdesc.json');
+      let variantDir: string;
+
+      beforeAll(async () => {
+        variantDir = await mkdtemp(join(tmpdir(), 'mcpmock-rc2-'));
+      });
+
+      afterAll(async () => {
+        await rm(variantDir, { recursive: true, force: true });
+      });
+
+      async function writeVariant(name: string, mutate: (doc: any) => void): Promise<string> {
+        const doc = JSON.parse(await readFile(rc2Path, 'utf-8'));
+        mutate(doc);
+        const path = join(variantDir, name);
+        await writeFile(path, JSON.stringify(doc), 'utf-8');
+        return path;
+      }
+
+      it('should load a document with empty primitive lists', async () => {
+        const desc = await new McpDescLoader().load(rc2Path);
+
+        expect(desc.mcpdesc).toBe('0.9.1');
+        expect(desc.resources).toEqual([]);
+        expect(desc.prompts).toEqual([]);
+        expect((desc.tools?.[0] as { elicitations?: unknown[] }).elicitations).toEqual([]);
+      });
+
+      it('should fail fast when $schema targets a retired release candidate', async () => {
+        const path = await writeVariant('retired-rc.mcpdesc.json', doc => {
+          doc.$schema = 'https://mcpdesc.org/schema/mcp-description/0.9.1-rc.1.json';
+        });
+
+        await expect(new McpDescLoader().load(path)).rejects.toThrow(McpDescLoadError);
+        await expect(new McpDescLoader().load(path)).rejects.toThrow(/0\.9\.1-rc\.1/);
+      });
+
+      it('should reject elicitation steps that contradict an empty elicitations list', async () => {
+        const path = await writeVariant('elicitation-contradiction.mcpdesc.json', doc => {
+          doc.tools[0].interactionExamples = {
+            ask: {
+              input: { city: 'Paris' },
+              steps: [{
+                type: 'elicitation',
+                request: {
+                  mode: 'form',
+                  message: 'Units?',
+                  requestedSchema: { type: 'object', properties: { units: { type: 'string' } } }
+                },
+                response: { action: 'accept', content: { units: 'C' } }
+              }],
+              result: { content: [{ type: 'text', text: 'ok' }] }
+            }
+          };
+        });
+
+        await expect(new McpDescLoader().load(path)).rejects.toThrow(SchemaValidationError);
+        await expect(new McpDescLoader().load(path)).rejects.toThrow(/elicitations is empty/);
+      });
     });
 
     it('should validate all required fields according to schema', async () => {

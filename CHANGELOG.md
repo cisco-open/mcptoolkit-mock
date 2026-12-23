@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <!-- toc -->
 
 - [[Unreleased]](#unreleased)
+- [[2.0.0-rc.2] - 2026-12-23](#200-rc2---2026-12-23)
 - [[2.0.0-rc.1] - 2026-11-28](#200-rc1---2026-11-28)
 - [[1.2.2] - 2026-07-30](#122---2026-07-30)
 - [[1.2.1] - 2026-07-30](#121---2026-07-30)
@@ -23,6 +24,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <!-- tocstop -->
 
 ## [Unreleased]
+
+## [2.0.0-rc.2] - 2026-12-23
+
+### Added
+
+- Added preview support for mcpdesc 0.9.1 (Release Candidate 2), including empty primitive lists such as `tools: []` and `elicitations: []`.
+- Added a 0.9.0 → 0.9.1 step to `scripts/migrate-mcpdesc.mjs`, with a `--to <0.9.0|0.9.1>` option (default `0.9.1`). Review list completeness after migrating: in 0.9.1, a present root list asserts the complete inventory.
+
+### Changed
+
+- Upgraded `@mcpdesc/core` to `0.14.0-rc.3` and `@mcpdesc/validator` to `0.15.0-rc.3`.
+- The migration script now uses `@cisco_open/mcptoolkit-contract@2.4.0-rc.3` for migration and validation (0.7.0 conversion still uses `2.0.5`).
+- Validation and projection now use the packages' default selector for each mcpdesc version instead of pinning `0.9.0`.
+- A `$schema` naming a retired draft or release candidate (for example `0.9.1-rc.1`) now fails fast at load time.
+
+### Fixed
+
+- Replaced the broken mcpdesc README badge with a static 0.9.0 badge.
 
 ### Security
 

@@ -8,9 +8,9 @@ You may use 'mcpmock' for:
 - **Demos**: Showcase MCP capabilities with controlled, reproducible responses
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Status: pre-release](https://img.shields.io/badge/status-2.0.0--rc.1-orange.svg)](CHANGELOG.md)
+[![Status: pre-release](https://img.shields.io/badge/status-2.0.0--rc.2-orange.svg)](CHANGELOG.md)
 [![Node.js: >=22.12](https://img.shields.io/badge/Node.js-%3E%3D22.12-brightgreen.svg)](https://nodejs.org/)
-[![mcpdesc](https://img.shields.io/endpoint?url=https://mcpdesc.org/badge/0.9.0.json)](https://mcpdesc.org)
+[![mcpdesc: 0.9.0](https://img.shields.io/badge/mcpdesc-0.9.0-blue.svg)](https://mcpdesc.org)
 
 ## Features
 
@@ -99,7 +99,14 @@ mcpcontract dump \
 > full governance live in the
 > [mcptoolkit-contract](https://github.com/cisco-open/mcptoolkit-contract)
 repository (`spec/` and `schemas/mcp-description/`). `mcpmock` vendors schemas
-**v0.8.0 and v0.9.0** from that source.
+**v0.8.0, v0.9.0, and v0.9.1** from that source.
+
+> **Preview: mcpdesc 0.9.1.** Support for 0.9.1 currently tracks Release
+> Candidate 2 (`0.9.1-rc.2`) and will follow the specification to its final
+> release. In 0.9.1, an empty list such as `prompts: []` asserts that the server
+> declares none, while an omitted list means unknown; both are served as empty
+> list results. A `$schema` pointing to a retired draft or release candidate
+> (for example `0.9.1-rc.1`) is rejected: use an mcpmock version that supports it.
 
 
 ## Mock Data: Two Primary Workflows

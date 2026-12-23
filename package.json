@@ -1,6 +1,6 @@
 {
   "name": "@cisco_open/mcptoolkit-mock",
-  "version": "2.0.0-rc.1",
+  "version": "2.0.0-rc.2",
   "description": "MCP mock server toolkit - run, record, and build mock servers from mcpdesc files",
   "type": "module",
   "repository": {
@@ -40,8 +40,8 @@
     "node": "^22.12.0 || ^24.0.0"
   },
   "dependencies": {
-    "@mcpdesc/core": "0.13.0",
-    "@mcpdesc/validator": "0.14.0",
+    "@mcpdesc/core": "0.14.0-rc.3",
+    "@mcpdesc/validator": "0.15.0-rc.3",
     "ajv": "^8.17.1",
     "ajv-formats": "^3.0.1",
     "commander": "^15.0.0",
