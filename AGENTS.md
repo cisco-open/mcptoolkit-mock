@@ -49,7 +49,9 @@ mcptoolkit-mock/
 │       ├── relationship-analyzer.ts  # Phase 3.1: Parameter relationships
 │       └── copilot-cli.ts   # Phase 3.1: Copilot CLI integration
 ├── schemas/
-│   └── mcpdesc-schema-v0.7.0.json  # Schema version 0.7.0 (flat tags)
+│   ├── mcpdesc-schema-v0.8.0.json        # mcpdesc 0.8.0 (deprecated)
+│   ├── mcpdesc-schema-v0.9.0.json        # mcpdesc 0.9.0
+│   └── mcpdesc-schema-v0.9.1-rc.2.json   # mcpdesc 0.9.1 (Release Candidate 2)
 ├── templates/
 │   └── copilot-workspace/    # Template for mcpmock build (Phase 3)
 ├── tests/
@@ -442,84 +444,21 @@ console.log(JSON.stringify(response)); // stdout
 
 ## McpDesc Schema Versioning
 
-**Current version**: v0.7.0 (flat tags)
+**Supported versions**: 0.8.0 (deprecated, converted to 0.9.0 on load), 0.9.0, and 0.9.1 (currently Release Candidate 2, `0.9.1-rc.2`).
 
-mcpmock supports mcpdesc schema v0.7.0 with automatic version detection and validation.
+Validation and projection are delegated to `@mcpdesc/validator` and `@mcpdesc/core`:
 
-**Architecture**:
-```typescript
-// src/lib/schema-versions.ts - Central version registry
-export const SUPPORTED_SCHEMA_VERSIONS = {
-  '0.7.0': {
-    version: '0.7.0',
-    schemaFile: 'mcpdesc-schema-v0.7.0.json',
-    supported: true,
-    deprecated: false,
-    features: ['basic', 'transports', 'security', 'capabilities', 'tags', 'icons', 'annotations', 'flatTags']
-  }
-};
-
-// src/lib/mcpdesc-loader.ts - Multi-version validator
-export class McpDescLoader {
-  private validators: Map<string, ValidateFunction> = new Map();
-  
-  async load(filePath: string): Promise<McpDescFile> {
-    const desc = await loadYamlOrJson(filePath);
-    const version = desc.mcpdesc;
-    
-    // Get version-specific validator (lazy compilation + caching)
-    const validator = await this.getValidator(version);
-    
-    // Validate with version-specific schema
-    const valid = validator(desc);
-    // ...
-  }
-}
-
-// src/lib/mock-server.ts - Feature detection
-export class MockServer {
-  private features: ServerFeatures;
-  
-  private extractFeatures(desc: McpDescFile): ServerFeatures {
-    const features: ServerFeatures = {};
-    
-    // Detect session ID header (0.4.0+)
-    if (desc.info?.info?.sessionIdHeader) {
-      features.sessionIdHeader = desc.info.info.sessionIdHeader;
-    }
-    
-    // Future: Detect CORS config (0.4.1+)
-    // if (desc.info?.corsConfig) { ... }
-    
-    return features;
-  }
-}
-```
-
-**Version support policy**:
-- **Current**: v0.7.0 (only latest version supported)
-- **When updating**: Replace the schema entry in `SUPPORTED_SCHEMA_VERSIONS`
+- `src/lib/schema-versions.ts` maps each `mcpdesc` format version to a vendored JSON Schema in `schemas/` (first-pass Ajv validation).
+- `src/lib/mcpdesc-loader.ts` then runs semantic validation and component-reference resolution, and `src/lib/mock-server.ts` runs Effective Protocol View and native MCP projection.
+- **Do not pin selectors** in `@mcpdesc/*` calls: omit `selector` so the packages pick their default for the document's `mcpdesc` version (stable `0.9.0` for 0.9.0, `0.9.1-rc.2` for 0.9.1). Moving to a new RC or the final release is a dependency bump plus a vendored schema swap.
+- A `$schema` naming a retired draft or release candidate (e.g. `0.9.1-rc.1`) fails fast with `McpDescLoadError`: users must use an mcpmock version that supports it. Detection uses `resolveMcpDescriptionSpecification(doc, { schemaPolicyIfPresent: true })` and its `unsupported-selector` diagnostic.
 
 **When mcpdesc schema updates**:
-1. Copy new schema file from mcpcontract:
-   ```bash
-   cp ../mcp-contract/schemas/mcpdesc-schema.json schemas/mcpdesc-schema-v0.X.Y.json
-   ```
-2. Add version to `schema-versions.ts`:
-   ```typescript
-   '0.X.Y': {
-     url: 'https://developer.cisco.com/mcp-description/schema/0.X.Y',
-     schemaFile: 'mcpdesc-schema-v0.X.Y.json',
-     supported: true,
-     deprecated: false,
-     features: ['basic', 'newFeature']
-   }
-   ```
-3. Update types if needed (add optional fields for new features)
-4. Update mock server feature extraction if needed
-5. Add tests for new version
-6. Update README.md with supported versions
-7. Consider deprecating old versions per support policy
+1. Bump `@mcpdesc/core` and `@mcpdesc/validator` together (exact versions; core pins its validator).
+2. Vendor the new schema from the validator snapshot, e.g. `node_modules/@mcpdesc/validator/src/snapshots/<selector>/schema.json` → `schemas/mcpdesc-schema-v<selector>.json`.
+3. Add or update the entry in `SUPPORTED_SCHEMA_VERSIONS` and the `McpDescFile.mcpdesc` union in `src/lib/types.ts`.
+4. Add a fixture and tests in `tests/unit/mcpdesc-loader.test.ts` and `tests/integration/`.
+5. Update README.md supported versions and CHANGELOG.md.
 
 **Design documentation**: See [docs/maintainers/multi-version-schema-support.md](docs/maintainers/multi-version-schema-support.md)
 
@@ -637,11 +576,12 @@ export class MockServer {
 - Validation and refinement
 - Export with metadata
 
-### Phase 4: mcpdesc 0.8.0 / 0.9.0 support (v1.3.0) - In progress
+### Phase 4: mcpdesc 0.8.0 / 0.9.0 / 0.9.1 support (v2.0.0) - In progress
 
 **Scope**:
 - Load mcpdesc 0.8.0 and 0.9.0 via `@mcpdesc/core`; drop 0.7.0 (minor release: still early adoption)
-- Migrate 0.7.0/0.8.0 files with `node scripts/migrate-mcpdesc.mjs [--out-dir <dir>] <file>...` (pinned mcpcontract CLIs + strict validation)
+- Load mcpdesc 0.9.1 (RC2) with package-default selectors; empty primitive lists are valid; retired RC `$schema` values fail fast
+- Migrate 0.7.0/0.8.0/0.9.0 files with `node scripts/migrate-mcpdesc.mjs [--to <0.9.0|0.9.1>] [--out-dir <dir>] <file>...` (pinned mcpcontract CLIs + strict validation; defaults to 0.9.1)
 - Protocol versions 2024-11-05 → 2025-11-25; per-session negotiation on `initialize`, optional pin flag
 - Effective Protocol View per session + native MCP projection for list results
 - Response priority: replay → description `examples` → faker

@@ -13,7 +13,7 @@ import { Ajv2020 } from 'ajv/dist/2020.js';
 import type { ValidateFunction } from 'ajv';
 import type { AnySchema } from 'ajv';
 import addFormatsDefault from 'ajv-formats';
-import { validateMcpDescription } from '@mcpdesc/validator/standalone';
+import { resolveMcpDescriptionSpecification, validateMcpDescription } from '@mcpdesc/validator/standalone';
 import { convertMcpDescriptionVersion, resolveMcpDescriptionComponentReferences } from '@mcpdesc/core';
 import type { McpDescFile } from './types.js';
 import {
@@ -37,7 +37,7 @@ export class McpDescLoader {
   private validators: Map<string, ValidateFunction> = new Map();
 
   constructor() {
-    // 0.8.0 and 0.9.0 use JSON Schema 2020-12.
+    // 0.8.0, 0.9.0, and 0.9.1 use JSON Schema 2020-12.
     this.ajv = new Ajv2020({
       allErrors: true,
       verbose: true,
@@ -152,6 +152,21 @@ export class McpDescLoader {
       throw new McpDescLoadError('McpDesc file missing or invalid "mcpdesc" field', filePath);
     }
 
+    // A $schema naming a retired draft or release candidate cannot be honored by this build.
+    const specification = resolveMcpDescriptionSpecification(data, { schemaPolicyIfPresent: true });
+    const retired = specification.status === 'unresolved'
+      ? specification.diagnostics.find(diagnostic => diagnostic.code === 'unsupported-selector')
+      : undefined;
+    if (retired) {
+      const { McpDescLoadError } = await import('./types.js');
+      throw new McpDescLoadError(
+        `${retired.message ?? 'Unsupported $schema selector'}. ` +
+        'This $schema targets a retired MCP Description draft or release candidate that this mcpmock version does not support. ' +
+        'Use an mcpmock version that supports it, or update the document to a supported version.',
+        filePath
+      );
+    }
+
     // Warn if version is deprecated
     if (isVersionDeprecated(version)) {
       console.error(
@@ -205,8 +220,7 @@ export class McpDescLoader {
     if (version === '0.8.0') {
       const conversion = convertMcpDescriptionVersion(data, {
         from: '0.8.0',
-        to: '0.9.0',
-        selector: '0.9.0'
+        to: '0.9.0'
       });
       if (!conversion.ok) {
         const { SchemaValidationError } = await import('./types.js');
@@ -233,10 +247,10 @@ export class McpDescLoader {
       console.error(`${YELLOW}⚠️  Warning: mcpmock supports protocol revisions through 2025-11-25; ignoring 2026-07-28 declarations${RESET}`);
     }
 
-    const resolved = resolveMcpDescriptionComponentReferences(normalized, { specification: '0.9.0' });
+    const resolved = resolveMcpDescriptionComponentReferences(normalized);
     if (resolved.ok) normalized = resolved.value;
 
-    const semantic = validateMcpDescription(normalized, { selector: '0.9.0' });
+    const semantic = validateMcpDescription(normalized);
     if (!semantic.valid) {
       const { SchemaValidationError } = await import('./types.js');
       const errors = semantic.diagnostics

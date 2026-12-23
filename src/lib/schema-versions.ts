@@ -40,6 +40,13 @@ export const SUPPORTED_SCHEMA_VERSIONS: Record<string, SchemaVersionInfo> = {
     supported: true,
     deprecated: false,
     features: ['basic', 'transports', 'security', 'capabilities', 'tags', 'icons', 'annotations', 'protocolVersions', 'components', 'examples', 'nativeProjection', 'effectiveViews']
+  },
+  '0.9.1': {
+    version: '0.9.1',
+    schemaFile: 'mcpdesc-schema-v0.9.1-rc.2.json',
+    supported: true,
+    deprecated: false,
+    features: ['basic', 'transports', 'security', 'capabilities', 'tags', 'icons', 'annotations', 'protocolVersions', 'components', 'examples', 'nativeProjection', 'effectiveViews', 'rootListPresence']
   }
 } as const;
 

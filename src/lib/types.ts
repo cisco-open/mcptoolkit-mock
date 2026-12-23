@@ -153,7 +153,7 @@ export interface McpDescTag {
 }
 
 export interface McpDescFile {
-  mcpdesc: '0.8.0' | '0.9.0';
+  mcpdesc: '0.8.0' | '0.9.0' | '0.9.1';
   info: McpDescInfo;
   protocolVersions: string[];
   instructions?: string;
