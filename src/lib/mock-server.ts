@@ -85,7 +85,6 @@ export class MockServer {
 
   private applyProtocolView(protocolVersion: string): void {
     const view = projectEffectiveProtocolView(this.desc, {
-      selector: '0.9.0',
       protocolVersion: protocolVersion as '2024-11-05' | '2025-03-26' | '2025-06-18' | '2025-11-25'
     });
     if (view.ok) this.desc = view.value as unknown as McpDescFile;
@@ -93,7 +92,6 @@ export class MockServer {
 
   private projectNative(kind: 'tool' | 'resource' | 'resourceTemplate' | 'prompt', identifier?: string): unknown {
     const projected = projectMcpNativeValue(this.desc, {
-      selector: '0.9.0',
       protocolVersion: this.negotiatedProtocolVersion as '2024-11-05' | '2025-03-26' | '2025-06-18' | '2025-11-25',
       kind,
       ...(identifier ? { identifier } : {})
