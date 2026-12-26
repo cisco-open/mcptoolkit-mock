@@ -1,8 +1,8 @@
 {
-  "$schema": "https://mcpdesc.org/schema/mcp-description/0.9.1-rc.2.json",
+  "$schema": "https://mcpdesc.org/schema/mcp-description/0.9.1.json",
   "mcpdesc": "0.9.1",
   "info": {
-    "name": "rc2-server",
+    "name": "stable-0.9.1-server",
     "description": "Simple weather MCP server example for getting started with mcpmock",
     "version": "1.0.0"
   },

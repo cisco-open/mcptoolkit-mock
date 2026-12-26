@@ -51,7 +51,7 @@ mcptoolkit-mock/
 ├── schemas/
 │   ├── mcpdesc-schema-v0.8.0.json        # mcpdesc 0.8.0 (deprecated)
 │   ├── mcpdesc-schema-v0.9.0.json        # mcpdesc 0.9.0
-│   └── mcpdesc-schema-v0.9.1-rc.2.json   # mcpdesc 0.9.1 (Release Candidate 2)
+│   └── mcpdesc-schema-v0.9.1.json        # mcpdesc 0.9.1
 ├── templates/
 │   └── copilot-workspace/    # Template for mcpmock build (Phase 3)
 ├── tests/
@@ -444,13 +444,13 @@ console.log(JSON.stringify(response)); // stdout
 
 ## McpDesc Schema Versioning
 
-**Supported versions**: 0.8.0 (deprecated, converted to 0.9.0 on load), 0.9.0, and 0.9.1 (currently Release Candidate 2, `0.9.1-rc.2`).
+**Supported versions**: 0.8.0 (deprecated, converted to 0.9.0 on load), 0.9.0, and 0.9.1.
 
 Validation and projection are delegated to `@mcpdesc/validator` and `@mcpdesc/core`:
 
 - `src/lib/schema-versions.ts` maps each `mcpdesc` format version to a vendored JSON Schema in `schemas/` (first-pass Ajv validation).
 - `src/lib/mcpdesc-loader.ts` then runs semantic validation and component-reference resolution, and `src/lib/mock-server.ts` runs Effective Protocol View and native MCP projection.
-- **Do not pin selectors** in `@mcpdesc/*` calls: omit `selector` so the packages pick their default for the document's `mcpdesc` version (stable `0.9.0` for 0.9.0, `0.9.1-rc.2` for 0.9.1). Moving to a new RC or the final release is a dependency bump plus a vendored schema swap.
+- **Do not pin selectors** in `@mcpdesc/*` calls: omit `selector` so the packages pick their default for the document's `mcpdesc` version (stable `0.9.0` for 0.9.0 and `0.9.1` for 0.9.1).
 - A `$schema` naming a retired draft or release candidate (e.g. `0.9.1-rc.1`) fails fast with `McpDescLoadError`: users must use an mcpmock version that supports it. Detection uses `resolveMcpDescriptionSpecification(doc, { schemaPolicyIfPresent: true })` and its `unsupported-selector` diagnostic.
 
 **When mcpdesc schema updates**:
@@ -576,11 +576,11 @@ Validation and projection are delegated to `@mcpdesc/validator` and `@mcpdesc/co
 - Validation and refinement
 - Export with metadata
 
-### Phase 4: mcpdesc 0.8.0 / 0.9.0 / 0.9.1 support (v2.0.0) - In progress
+### Phase 4: mcpdesc 0.8.0 / 0.9.0 / 0.9.1 support (v2.0.0) - ✅ Completed
 
 **Scope**:
 - Load mcpdesc 0.8.0 and 0.9.0 via `@mcpdesc/core`; drop 0.7.0 (minor release: still early adoption)
-- Load mcpdesc 0.9.1 (RC2) with package-default selectors; empty primitive lists are valid; retired RC `$schema` values fail fast
+- Load stable mcpdesc 0.9.1 with package-default selectors; empty primitive lists are valid; retired RC `$schema` values fail fast
 - Migrate 0.7.0/0.8.0/0.9.0 files with `node scripts/migrate-mcpdesc.mjs [--to <0.9.0|0.9.1>] [--out-dir <dir>] <file>...` (pinned mcpcontract CLIs + strict validation; defaults to 0.9.1)
 - Protocol versions 2024-11-05 → 2025-11-25; per-session negotiation on `initialize`, optional pin flag
 - Effective Protocol View per session + native MCP projection for list results
