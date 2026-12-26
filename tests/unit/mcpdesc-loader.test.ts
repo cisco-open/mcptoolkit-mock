@@ -132,11 +132,11 @@ describe('McpDescLoader', () => {
     });
 
     describe('mcpdesc 0.9.1', () => {
-      const rc2Path = join(process.cwd(), 'tests', 'fixtures', 'mcpdesc', 'rc2-empty-lists.mcpdesc.json');
+      const stablePath = join(process.cwd(), 'tests', 'fixtures', 'mcpdesc', 'mcpdesc-0.9.1-empty-lists.mcpdesc.json');
       let variantDir: string;
 
       beforeAll(async () => {
-        variantDir = await mkdtemp(join(tmpdir(), 'mcpmock-rc2-'));
+        variantDir = await mkdtemp(join(tmpdir(), 'mcpmock-0.9.1-'));
       });
 
       afterAll(async () => {
@@ -144,7 +144,7 @@ describe('McpDescLoader', () => {
       });
 
       async function writeVariant(name: string, mutate: (doc: any) => void): Promise<string> {
-        const doc = JSON.parse(await readFile(rc2Path, 'utf-8'));
+        const doc = JSON.parse(await readFile(stablePath, 'utf-8'));
         mutate(doc);
         const path = join(variantDir, name);
         await writeFile(path, JSON.stringify(doc), 'utf-8');
@@ -152,7 +152,7 @@ describe('McpDescLoader', () => {
       }
 
       it('should load a document with empty primitive lists', async () => {
-        const desc = await new McpDescLoader().load(rc2Path);
+        const desc = await new McpDescLoader().load(stablePath);
 
         expect(desc.mcpdesc).toBe('0.9.1');
         expect(desc.resources).toEqual([]);

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <!-- toc -->
 
 - [[Unreleased]](#unreleased)
+- [[2.0.0] - 2026-12-26](#200---2026-12-26)
 - [[2.0.0-rc.2] - 2026-12-23](#200-rc2---2026-12-23)
 - [[2.0.0-rc.1] - 2026-11-28](#200-rc1---2026-11-28)
 - [[1.2.2] - 2026-07-30](#122---2026-07-30)
@@ -24,6 +25,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 <!-- tocstop -->
 
 ## [Unreleased]
+
+## [2.0.0] - 2026-12-26
+
+### Added
+
+- Stable support for mcpdesc 0.9.1, including empty primitive lists and root-list presence semantics.
+- Migration to mcpdesc 0.9.1 using the stable `@cisco_open/mcptoolkit-contract@2.4.0` CLI.
+
+### Changed
+
+- Upgraded `@mcpdesc/core` to `0.14.0` and `@mcpdesc/validator` to `0.15.0`.
+- Promoted the 0.9.1 migration, validation, and projection path from release-candidate dependencies to stable packages.
 
 ## [2.0.0-rc.2] - 2026-12-23
 

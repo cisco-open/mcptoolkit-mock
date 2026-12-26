@@ -3,9 +3,9 @@
  * Migrates MCP Description documents to 0.9.1 (default) or 0.9.0 using pinned
  * mcpcontract CLIs:
  *   0.7.0 → 0.8.0  mcpcontract@2.0.5 convert
- *   0.8.0 → 0.9.0  mcpcontract@2.4.0-rc.3 migrate
- *   0.9.0 → 0.9.1  mcpcontract@2.4.0-rc.3 migrate
- *   then           mcpcontract@2.4.0-rc.3 validate --schema mcpdesc --strict
+ *   0.8.0 → 0.9.0  mcpcontract@2.4.0 migrate
+ *   0.9.0 → 0.9.1  mcpcontract@2.4.0 migrate
+ *   then           mcpcontract@2.4.0 validate --schema mcpdesc --strict
  *
  * Usage: node scripts/migrate-mcpdesc.mjs [--to <0.9.0|0.9.1>] [--out-dir <dir>] <file>...
  * Files are rewritten in place unless --out-dir is given. Stops at the first
@@ -22,7 +22,7 @@ import { basename, extname, join, resolve } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 
 const CONVERT_CLI = '@cisco_open/mcptoolkit-contract@2.0.5';
-const MIGRATE_CLI = '@cisco_open/mcptoolkit-contract@2.4.0-rc.3';
+const MIGRATE_CLI = '@cisco_open/mcptoolkit-contract@2.4.0';
 const TARGETS = ['0.9.0', '0.9.1'];
 const NPX = process.platform === 'win32' ? 'npx.cmd' : 'npx';
 

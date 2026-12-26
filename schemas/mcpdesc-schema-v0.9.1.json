@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://mcpdesc.org/schema/mcp-description/0.9.1-rc.2.json",
+  "$id": "https://mcpdesc.org/schema/mcp-description/0.9.1.json",
   "title": "MCP Description (mcpdesc)",
-  "description": "MCP Description 0.9.1 Release Candidate 2 (v0.9.1-rc.2; prerelease).",
+  "description": "MCP Description 0.9.1.",
   "type": "object",
   "required": [
     "mcpdesc",

@@ -15,7 +15,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 
 describe('mcpdesc 0.9.1 - integration tests', () => {
   let client: MCPTestClient;
-  const mcpdescPath = join(__dirname, '../fixtures/mcpdesc/rc2-empty-lists.mcpdesc.json');
+  const mcpdescPath = join(__dirname, '../fixtures/mcpdesc/mcpdesc-0.9.1-empty-lists.mcpdesc.json');
 
   beforeAll(async () => {
     client = new MCPTestClient();
